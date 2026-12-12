@@ -1,6 +1,6 @@
 # mehmetisik.dev — Personal Portfolio
 
-Professional portfolio website for **Mehmet Işık**, Data Scientist & Machine Learning Engineer.
+Professional portfolio website for **Mehmet Işık**, AI Transformation Leader.
 
 🔗 **Live:** [https://mehmetisik.dev](https://mehmetisik.dev)
 
@@ -18,23 +18,23 @@ Showcasing 53+ projects across GenAI & LLM, Machine Learning, Data Engineering &
 
 ## Features
 
-- Dark theme with cyan accent design
-- Filterable project gallery with 6 categories
-- Scroll reveal animations (CSS + Intersection Observer)
-- Counter animation for statistics
-- Fully responsive (mobile, tablet, desktop)
-- Modular architecture following Single Responsibility Principle
+- Dark, type-led design with one accent colour (Geist + Geist Mono)
+- Opening animation: scattered points settle into the name (canvas, once per visit, skippable)
+- Scroll-driven motion: masked headline reveals, stacking role cards, a pinned four-step "Approach" section
+- Interactive point field in the hero; cursor-following light on cards
+- Filterable project archive
+- Respects `prefers-reduced-motion`; fully responsive
 
 ## Project Structure
 ```
 src/
-├── data/           # Profile, skills, experience, projects, education
-├── components/
-│   ├── common/     # SectionHeader, TechBadge, SocialIcon
-│   ├── layout/     # Navbar, Footer, Loader
-│   └── sections/   # Hero, About, Skills, Experience, Projects, Education, Contact
-├── hooks/          # useScrollReveal (Intersection Observer)
-└── App.tsx         # Composition root
+├── data/
+│   ├── site.ts        # Everything on the page except the archive (sourced from the CV)
+│   └── projects.ts    # Project archive
+├── components/v2/     # Intro, Nav, Hero, Proof, Leadership, Approach, Security,
+│                      # Recognition, Work, Research, Journey, Archive, Contact
+├── hooks/useInView.ts # Intersection Observer helper
+└── App.tsx            # Composition root
 ```
 
 ## Development

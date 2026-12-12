@@ -1,167 +1,181 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&display=swap');
 
 @import "tailwindcss";
 
+/* ── Design tokens (redesign draft, Dec 2026) ───────────────── */
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-ink: #07070a;
+  --color-ink-2: #0d0d12;
+  --color-ink-3: #14141b;
+  --color-fg: #ededf0;
+  --color-mute: #9a9aa6;
+  --color-dim: #7d7d89;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-2: rgb(255 255 255 / 0.16);
+  --color-accent: #8ea4ff;
+  --color-accent-2: #c3ceff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-  }
-
-  * {
-    border-color: var(--border);
-  }
   html {
     scroll-behavior: smooth;
+    background: var(--color-ink);
   }
   body {
-    background-color: #020617;
-    color: #f1f5f9;
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    background: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   ::selection {
-    background-color: rgba(34, 211, 238, 0.2);
-    color: #e2e8f0;
+    background: rgb(142 164 255 / 0.3);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-/* ── Scroll Reveal Animations ──────────────────────────── */
+/* ── Scroll reveal ───────────────────────────────────────────── */
 
-.scroll-hidden {
+.reveal {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translate3d(0, 28px, 0);
+  filter: blur(8px);
+  transition:
+    opacity 1s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo),
+    filter 1s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
 }
-
-.scroll-visible {
+.reveal.is-in {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  transform: none;
+  filter: none;
 }
 
-.stagger-item.scroll-hidden {
+/* Headline lines that slide up out of a mask */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.mask-line > span {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 1.15s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.is-in .mask-line > span {
+  transform: none;
+}
+
+/* ── Hero entrance (runs when .play is set) ─────────────────── */
+
+@keyframes rise {
+  from { transform: translate3d(0, 108%, 0); }
+  to { transform: none; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.letter {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+}
+.play .letter {
+  animation: rise 1.2s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
+}
+.fade-up {
   opacity: 0;
-  transform: translateY(20px);
+}
+.play .fade-up {
+  animation: fadeUp 1.1s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
 }
 
-.stagger-item.scroll-visible {
+/* ── Small looping motions used by the illustrations ────────── */
+
+@keyframes softPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes travel {
+  0% { left: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes scrollCue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.marquee-track {
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Cursor-following light on cards */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgb(142 164 255 / 0.1), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.spot:hover::before {
   opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
 }
 
-@keyframes countPulse {
-  0% { transform: scale(0.8); opacity: 0; }
-  60% { transform: scale(1.05); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.stat-animate {
-  animation: countPulse 0.6s ease-out forwards;
-}
-
-/* ── Loader Keyframes ──────────────────────────────── */
-
-@keyframes ringIn {
-  from { opacity: 0; transform: scale(0.7); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes logoReveal {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); filter: blur(6px); }
-  to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes connPulse {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 0.6; }
-}
-
-@keyframes barGrow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-
-@keyframes orbitA {
-  from { transform: rotate(0deg) translateX(105px) rotate(0deg); }
-  to { transform: rotate(360deg) translateX(105px) rotate(-360deg); }
-}
-
-@keyframes orbitB {
-  from { transform: rotate(72deg) translateX(90px) rotate(-72deg); }
-  to { transform: rotate(432deg) translateX(90px) rotate(-432deg); }
-}
-
-@keyframes orbitC {
-  from { transform: rotate(144deg) translateX(75px) rotate(-144deg); }
-  to { transform: rotate(504deg) translateX(75px) rotate(-504deg); }
-}
-
-@keyframes orbitD {
-  from { transform: rotate(216deg) translateX(100px) rotate(-216deg); }
-  to { transform: rotate(576deg) translateX(100px) rotate(-576deg); }
-}
-
-@keyframes orbitE {
-  from { transform: rotate(288deg) translateX(85px) rotate(-288deg); }
-  to { transform: rotate(648deg) translateX(85px) rotate(-648deg); }
-}
-
-@keyframes orbitF {
-  from { transform: rotate(30deg) translateX(70px) rotate(-30deg); }
-  to { transform: rotate(390deg) translateX(70px) rotate(-390deg); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal,
+  .mask-line > span,
+  .letter,
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .marquee-track,
+  .loop {
+    animation: none !important;
+  }
 }

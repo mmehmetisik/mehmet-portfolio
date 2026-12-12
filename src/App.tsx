@@ -1,41 +1,70 @@
 // ============================================================
-// App — Main application component
-// SRP: Responsible ONLY for composing sections in the right order
-// Each section handles its own data fetching and rendering
+// App — composition root (redesign, Dec 2026)
+// Content lives in data/site.ts and data/projects.ts.
 // ============================================================
 
-import { useState, useCallback } from "react";
-import { Navbar } from "./components/layout/Navbar";
-import { Footer } from "./components/layout/Footer";
-import { Hero } from "./components/sections/Hero";
-import { About } from "./components/sections/About";
-import { Skills } from "./components/sections/Skills";
-import { Experience } from "./components/sections/Experience";
-import { Projects } from "./components/sections/Projects";
-import { Education } from "./components/sections/Education";
-import { Contact } from "./components/sections/Contact";
-import { Loader } from "./components/layout/Loader";
+import { useCallback, useState } from "react";
+import { Intro } from "./components/v2/Intro";
+import { Nav } from "./components/v2/Nav";
+import { Hero } from "./components/v2/Hero";
+import { Proof } from "./components/v2/Proof";
+import { Leadership } from "./components/v2/Leadership";
+import { Approach } from "./components/v2/Approach";
+import { Security } from "./components/v2/Security";
+import { Recognition } from "./components/v2/Recognition";
+import { Work } from "./components/v2/Work";
+import { Research } from "./components/v2/Research";
+import { Journey } from "./components/v2/Journey";
+import { Archive } from "./components/v2/Archive";
+import { Contact } from "./components/v2/Contact";
+
+const INTRO_KEY = "intro-seen";
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const introSeen = () => {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    return false; // storage blocked: just play it
+  }
+};
 
 export default function App() {
-  const [loading, setLoading] = useState(true);
-  const handleLoaded = useCallback(() => setLoading(false), []);
+  // The intro plays once per visit (tab session); "Replay intro" in the footer plays it again.
+  const [intro, setIntro] = useState(() => !prefersReducedMotion() && !introSeen());
+
+  const finishIntro = useCallback(() => {
+    try {
+      sessionStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      // storage blocked: the intro will simply play again next time
+    }
+    setIntro(false);
+  }, []);
+  const replayIntro = useCallback(() => {
+    if (prefersReducedMotion()) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setIntro(true);
+  }, []);
 
   return (
     <>
-      {loading && <Loader onFinish={handleLoaded} />}
-      <div className={`min-h-screen bg-slate-950 text-slate-100 antialiased transition-opacity duration-500 ${loading ? "opacity-0" : "opacity-100"}`}>
-        <Navbar />
-        <main>
-          <Hero />
-          <About />
-          <Skills />
-          <Experience />
-          <Projects />
-          <Education />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
+      {intro && <Intro onDone={finishIntro} />}
+      <Nav show={!intro} />
+      <main>
+        <Hero play={!intro} />
+        <Proof />
+        <Leadership />
+        <Approach />
+        <Security />
+        <Recognition />
+        <Work />
+        <Research />
+        <Journey />
+        <Archive />
+      </main>
+      <Contact onReplay={replayIntro} />
     </>
   );
 }
